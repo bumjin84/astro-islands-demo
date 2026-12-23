@@ -1,16 +1,113 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import StaticOverview from '../components/StaticOverview.astro';
+import HydrationCounter from '../components/islands/HydrationCounter.tsx';
+import BundleEstimator from '../components/islands/BundleEstimator.tsx';
+import LazyTimelineIsland from '../components/islands/LazyTimelineIsland.tsx';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>Astro Islands Lab</span>
+      </a>
+      <nav class="site-nav" aria-label="주요 섹션 이동">
+        <a href="#overview" class="nav-link">아키텍처</a>
+        <a href="#island-load" class="nav-link">client:load</a>
+        <a href="#island-idle" class="nav-link">client:idle</a>
+        <a href="#island-visible" class="nav-link">client:visible</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="hero-kicker">Astro + React · Islands Architecture Demo</p>
+        <h1 class="hero-title">필요한 조각만 깨우는<br />가벼운 웹 아키텍처</h1>
+        <p class="hero-desc">
+          문서와 레이아웃은 빌드 시점에 정적 HTML(0 KB JS)로 완성하고,
+          카운터·번들 계산기·지연 타임라인 같은 React 아일랜드만 각기 다른
+          하이드레이션 전략으로 실행하는 인터랙티브 데모입니다.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#island-load" class="btn btn-primary">아일랜드 체험하기</a>
+          <a href="#overview" class="btn btn-secondary">작동 방식 보기</a>
+        </div>
+
+        <dl class="hero-meta">
+          <div class="meta-item">
+            <dt>Static Shell</dt>
+            <dd>0 KB JS</dd>
+          </div>
+          <div class="meta-item">
+            <dt>React Islands</dt>
+            <dd>3 Hydration Modes</dd>
+          </div>
+          <div class="meta-item">
+            <dt>CI / CD</dt>
+            <dd>GitHub Actions</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <StaticOverview />
+
+    <section id="island-load" class="section" aria-labelledby="load-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">01 · EAGER HYDRATION</span>
+          <h2 id="load-title" class="section-title">즉시 반응하는 카운터 아일랜드</h2>
+          <p class="section-desc">
+            <code>client:load</code> 지시어가 적용된 React 컴포넌트입니다. 페이지가 열리자마자
+            JavaScript를 로드하고 하이드레이션된 시점(ms)을 상단에 표시합니다.
+          </p>
+        </div>
+        <HydrationCounter client:load />
+      </div>
+    </section>
+
+    <section id="island-idle" class="section" aria-labelledby="idle-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">02 · IDLE HYDRATION</span>
+          <h2 id="idle-title" class="section-title">JS 번들 절감 시뮬레이터</h2>
+          <p class="section-desc">
+            <code>client:idle</code>로 연결되어 브라우저가 초기 렌더링을 마치고 여유가 생겼을 때
+            하이드레이션됩니다. 각 섹션을 Static HTML과 React Island 사이에서 전환해 보세요.
+          </p>
+        </div>
+        <BundleEstimator client:idle />
+      </div>
+    </section>
+
+    <section id="island-visible" class="section" aria-labelledby="visible-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">03 · LAZY HYDRATION</span>
+          <h2 id="visible-title" class="section-title">스크롤 진입 시 깨어나는 타임라인</h2>
+          <p class="section-desc">
+            <code>client:visible</code> 지시어로 화면에 보이기 전까지 스크립트 실행을 미룹니다.
+            아래로 스크롤해 실제 하이드레이션 시각과 카테고리 필터를 확인해 보세요.
+          </p>
+        </div>
+        <LazyTimelineIsland client:visible />
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Astro Islands Lab</strong> · 정적 HTML 셸 + React 19 선택적 하이드레이션 데모
+      </div>
+      <div>
+        GitHub Actions → GitHub Pages 자동 배포 구성 포함
+      </div>
+    </div>
+  </footer>
+</Layout>

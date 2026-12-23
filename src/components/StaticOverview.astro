@@ -1,0 +1,69 @@
+<section id="overview" class="section" aria-labelledby="overview-title">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">00 · ZERO-JS ASTRO COMPONENT</span>
+      <h2 id="overview-title" class="section-title">정적 셸과 선택적 하이드레이션</h2>
+      <p class="section-desc">
+        이 영역은 순수 <code>.astro</code> 컴포넌트로 렌더링되며, 브라우저로 전송되는
+        JavaScript가 <strong>0 KB</strong>입니다. 페이지의 대부분을 가벼운 HTML로 보내고,
+        사용자 상호작용이 필요한 영역에만 React 아일랜드를 독립적으로 마운트합니다.
+      </p>
+    </div>
+
+    <div class="concept-grid">
+      <article class="concept-card">
+        <h3>정적 콘텐츠 (Static Ocean)</h3>
+        <p>
+          헤더, 히어로 섹션, 비교 표, 푸터처럼 상태가 변하지 않는 UI는 빌드 시점에
+          HTML로 완성됩니다. 런타임 번들 크기와 메인 스레드 부담이 전혀 늘어나지 않습니다.
+        </p>
+      </article>
+      <article class="concept-card">
+        <h3>인터랙티브 아일랜드 (React Islands)</h3>
+        <p>
+          카운터, 번들 계산기, 타임라인 필터처럼 상태 관리가 필요한 React 컴포넌트에만
+          <code>client:*</code> 지시어를 부여해 각자의 타이밍에 맞춰 병렬로 하이드레이션합니다.
+        </p>
+      </article>
+    </div>
+
+    <div class="table-wrap">
+      <table class="directive-table">
+        <thead>
+          <tr>
+            <th scope="col">지시어 / 유형</th>
+            <th scope="col">하이드레이션 시점</th>
+            <th scope="col">클라이언트 JS</th>
+            <th scope="col">적합한 사용처</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-static">.astro (기본)</span></td>
+            <td>실행 안 함 (빌드 시 정적 HTML)</td>
+            <td>0 KB</td>
+            <td>레이아웃, 본문, 카드, 푸터</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-load">client:load</span></td>
+            <td>페이지 진입 즉시 실행</td>
+            <td>즉시 로드</td>
+            <td>첫 화면 핵심 버튼, 즉시 조작할 위젯</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-idle">client:idle</span></td>
+            <td>초기 렌더링 후 유휴 시점</td>
+            <td>지연 로드</td>
+            <td>우선순위가 중간인 계산기, 사이드 위젯</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-visible">client:visible</span></td>
+            <td>뷰포트에 진입했을 때</td>
+            <td>온디맨드 로드</td>
+            <td>스크롤 하단 차트, 타임라인, 댓글 섹션</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
