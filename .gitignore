@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Flutter build artifacts
+public/flutter-game/
+flutter_game/build/
+flutter_game/.dart_tool/
+flutter_game/.flutter-plugins*

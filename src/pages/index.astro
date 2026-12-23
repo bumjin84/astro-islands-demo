@@ -4,6 +4,11 @@ import StaticOverview from '../components/StaticOverview.astro';
 import HydrationCounter from '../components/islands/HydrationCounter.tsx';
 import BundleEstimator from '../components/islands/BundleEstimator.tsx';
 import LazyTimelineIsland from '../components/islands/LazyTimelineIsland.tsx';
+import FlutterGameIsland from '../components/islands/FlutterGameIsland.tsx';
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
 ---
 
 <Layout>
@@ -18,6 +23,7 @@ import LazyTimelineIsland from '../components/islands/LazyTimelineIsland.tsx';
         <a href="#island-load" class="nav-link">client:load</a>
         <a href="#island-idle" class="nav-link">client:idle</a>
         <a href="#island-visible" class="nav-link">client:visible</a>
+        <a href="#island-flutter" class="nav-link">Flutter 게임</a>
       </nav>
     </div>
   </header>
@@ -25,17 +31,17 @@ import LazyTimelineIsland from '../components/islands/LazyTimelineIsland.tsx';
   <main id="top">
     <section class="hero">
       <div class="container hero-inner">
-        <p class="hero-kicker">Astro + React · Islands Architecture Demo</p>
+        <p class="hero-kicker">Astro + React + Flutter · Islands Architecture Demo</p>
         <h1 class="hero-title">필요한 조각만 깨우는<br />가벼운 웹 아키텍처</h1>
         <p class="hero-desc">
           문서와 레이아웃은 빌드 시점에 정적 HTML(0 KB JS)로 완성하고,
-          카운터·번들 계산기·지연 타임라인 같은 React 아일랜드만 각기 다른
-          하이드레이션 전략으로 실행하는 인터랙티브 데모입니다.
+          카운터·번들 계산기·지연 타임라인 React 아일랜드와 Element Embedding으로 연결된
+          Flutter 게임까지 각자의 타이밍에 실행하는 인터랙티브 데모입니다.
         </p>
 
         <div class="hero-actions">
           <a href="#island-load" class="btn btn-primary">아일랜드 체험하기</a>
-          <a href="#overview" class="btn btn-secondary">작동 방식 보기</a>
+          <a href="#island-flutter" class="btn btn-secondary">Flutter 게임 보기</a>
         </div>
 
         <dl class="hero-meta">
@@ -44,8 +50,8 @@ import LazyTimelineIsland from '../components/islands/LazyTimelineIsland.tsx';
             <dd>0 KB JS</dd>
           </div>
           <div class="meta-item">
-            <dt>React Islands</dt>
-            <dd>3 Hydration Modes</dd>
+            <dt>Islands</dt>
+            <dd>React 19 + Flutter</dd>
           </div>
           <div class="meta-item">
             <dt>CI / CD</dt>
@@ -98,12 +104,26 @@ import LazyTimelineIsland from '../components/islands/LazyTimelineIsland.tsx';
         <LazyTimelineIsland client:visible />
       </div>
     </section>
+
+    <section id="island-flutter" class="section" aria-labelledby="flutter-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">04 · FLUTTER ELEMENT EMBEDDING</span>
+          <h2 id="flutter-title" class="section-title">iframe 없이 연결한 Flutter Web 게임</h2>
+          <p class="section-desc">
+            Flutter 3의 <code>hostElement</code> Element Embedding과 <code>dart:js_interop</code>을 사용해
+            React 호스트 HUD와 실시간 양방향 통신하는 미니 게임 아일랜드입니다.
+          </p>
+        </div>
+        <FlutterGameIsland client:visible baseUrl={baseUrl} />
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong>Astro Islands Lab</strong> · 정적 HTML 셸 + React 19 선택적 하이드레이션 데모
+        <strong>Astro Islands Lab</strong> · 정적 HTML 셸 + React 19 + Flutter Element Embedding 데모
       </div>
       <div>
         GitHub Actions → GitHub Pages 자동 배포 구성 포함

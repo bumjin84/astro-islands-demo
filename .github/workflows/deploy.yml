@@ -27,6 +27,19 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Build Flutter Web game
+        run: |
+          cd flutter_game
+          flutter build web --no-wasm-dry-run
+          rm -rf ../public/flutter-game
+          cp -r build/web ../public/flutter-game
+
       - name: Configure GitHub Pages
         id: pages
         uses: actions/configure-pages@v5

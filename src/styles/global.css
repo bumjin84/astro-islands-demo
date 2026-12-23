@@ -805,6 +805,162 @@ code {
   color: var(--ink-secondary);
 }
 
+/* Island 4: Flutter Element Embedding */
+.tag-flutter {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.flutter-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.15rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.hud-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.35rem;
+}
+
+.hud-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.hud-value {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.hud-status-text {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent-teal);
+  line-height: 1.5;
+}
+
+.hud-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.speed-toggle {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.btn-compact {
+  padding: 0.42rem 0.85rem;
+  font-size: 0.84rem;
+}
+
+.btn:disabled,
+.step-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.flutter-stage {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+}
+
+.flutter-host {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.flutter-launch-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(22, 33, 51, 0.96) 100%);
+  color: #f8fafc;
+}
+
+.launch-box {
+  max-width: 440px;
+  text-align: center;
+}
+
+.launch-kicker {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #5eead4;
+}
+
+.launch-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.launch-desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  color: #cbd5e1;
+  word-break: keep-all;
+}
+
+.launch-desc code {
+  background: rgba(255, 255, 255, 0.12);
+  color: #99f6e4;
+}
+
+.launch-hint {
+  margin: 0 0 1.25rem;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.launch-error {
+  margin: 0 0 1rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  font-size: 0.84rem;
+  color: #fecaca;
+}
+
 /* Responsive */
 @media (max-width: 820px) {
   .counter-layout,
@@ -820,6 +976,11 @@ code {
 
   .timeline-time {
     text-align: left;
+  }
+
+  .flutter-hud {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -846,5 +1007,9 @@ code {
 
   .island-card {
     padding: 1.25rem;
+  }
+
+  .flutter-stage {
+    height: 380px;
   }
 }

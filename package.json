@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:flutter": "cd flutter_game && flutter build web --no-wasm-dry-run && rm -rf ../public/flutter-game && cp -r build/web ../public/flutter-game",
     "preview": "astro preview",
     "astro": "astro"
   },
