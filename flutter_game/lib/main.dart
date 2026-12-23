@@ -96,6 +96,8 @@ class _GamePageState extends State<GamePage>
   // Normalized coordinates (0..1 horizontally, 0..1 vertically)
   double _paddleX = 0.5;
   double _paddleWidthNorm = 0.2;
+  double _paddleYNorm = 0.86;
+  double _sizeScale = 1.0;
   double _spawnTimer = 0.0;
   double _elapsedSec = 0.0;
   double _flashTimer = 0.0;
@@ -297,7 +299,7 @@ class _GamePageState extends State<GamePage>
     }
 
     // Update falling items & check collisions
-    const paddleY = 0.88;
+    final paddleY = _paddleYNorm;
     const paddleHitHalfY = 0.045;
     final paddleHalfW = _paddleWidthNorm / 2;
 
@@ -411,8 +413,16 @@ class _GamePageState extends State<GamePage>
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final compact = width < 520;
-            _paddleWidthNorm = compact ? 0.28 : 0.19;
+            final height = constraints.maxHeight;
+            final compactWidth = width < 420;
+            final compactHeight = height < 340;
+            final compactOverlay = compactWidth || compactHeight;
+            _paddleWidthNorm = compactWidth ? 0.30 : (width < 600 ? 0.24 : 0.19);
+            final bottomClearance = max(32.0, height * 0.12);
+            _paddleYNorm = height > 0
+                ? (1.0 - bottomClearance / height).clamp(0.76, 0.88)
+                : 0.86;
+            _sizeScale = (min(width, height) / 380.0).clamp(0.78, 1.05);
 
             return Listener(
               onPointerDown: (e) {
@@ -435,6 +445,8 @@ class _GamePageState extends State<GamePage>
                       painter: _ArenaPainter(
                         paddleX: _paddleX,
                         paddleWidthNorm: _paddleWidthNorm,
+                        paddleYNorm: _paddleYNorm,
+                        sizeScale: _sizeScale,
                         items: _items,
                         particles: _particles,
                         elapsedSec: _elapsedSec,
@@ -444,21 +456,25 @@ class _GamePageState extends State<GamePage>
                     ),
                     // Subtle in-canvas legend at top
                     Positioned(
-                      top: 12,
-                      left: 16,
-                      right: 16,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      top: compactHeight ? 8 : 12,
+                      left: compactWidth ? 10 : 16,
+                      right: compactWidth ? 10 : 16,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 6,
+                        runSpacing: 4,
                         children: [
                           _CanvasChip(
                             label: '● +10  ★ +30  ▲ -1',
                             color: const Color(0xFF94A3B8),
+                            compact: compactWidth,
                           ),
                           _CanvasChip(
                             label: _speedMode == 'fast' ? 'SPEED 1.45×' : 'SPEED 1.0×',
                             color: _speedMode == 'fast'
                                 ? const Color(0xFFFBBF24)
                                 : const Color(0xFF5EEAD4),
+                            compact: compactWidth,
                           ),
                         ],
                       ),
@@ -468,6 +484,7 @@ class _GamePageState extends State<GamePage>
                         title: 'ISLAND CATCHER',
                         subtitle: '틸 오브(+10)와 골드 스타(+30)를 받고,\n코랄 블롭(▲)은 피하세요.',
                         buttonLabel: '게임 시작',
+                        compact: compactOverlay,
                         onPressed: _startGame,
                       ),
                     if (_status == 'gameover')
@@ -475,6 +492,7 @@ class _GamePageState extends State<GamePage>
                         title: 'GAME OVER',
                         subtitle: '최종 점수 $_score점 · 최고 기록 $_bestScore점',
                         buttonLabel: '다시 플레이',
+                        compact: compactOverlay,
                         onPressed: _startGame,
                       ),
                   ],
@@ -489,15 +507,20 @@ class _GamePageState extends State<GamePage>
 }
 
 class _CanvasChip extends StatelessWidget {
-  const _CanvasChip({required this.label, required this.color});
+  const _CanvasChip({
+    required this.label,
+    required this.color,
+    this.compact = false,
+  });
 
   final String label;
   final Color color;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10, vertical: compact ? 3 : 4),
       decoration: BoxDecoration(
         color: const Color(0xCC1E293B),
         borderRadius: BorderRadius.circular(999),
@@ -506,9 +529,9 @@ class _CanvasChip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: compact ? 10 : 11,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.4,
+          letterSpacing: 0.3,
           color: color,
         ),
       ),
@@ -522,75 +545,89 @@ class _OverlayCard extends StatelessWidget {
     required this.subtitle,
     required this.buttonLabel,
     required this.onPressed,
+    this.compact = false,
   });
 
   final String title;
   final String subtitle;
   final String buttonLabel;
   final VoidCallback onPressed;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.all(20),
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-        constraints: const BoxConstraints(maxWidth: 340),
-        decoration: BoxDecoration(
-          color: const Color(0xEB0F172A),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0x4414B8A6)),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x66000000),
-              blurRadius: 24,
-              offset: Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-                color: Colors.white,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, compact ? 38 : 44, 12, 16),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: compact ? 290 : 340),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 20 : 28,
+                vertical: compact ? 18 : 24,
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xEB0F172A),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0x4414B8A6)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x66000000),
+                    blurRadius: 24,
+                    offset: Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: compact ? 18 : 22,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.1,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(height: compact ? 8 : 10),
+                  Text(
+                    subtitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: compact ? 12 : 13,
+                      height: 1.45,
+                      color: const Color(0xFFCBD5E1),
+                    ),
+                  ),
+                  SizedBox(height: compact ? 14 : 18),
+                  FilledButton(
+                    onPressed: onPressed,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF14B8A6),
+                      foregroundColor: const Color(0xFF042F2E),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 20 : 24,
+                        vertical: compact ? 10 : 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      buttonLabel,
+                      style: TextStyle(
+                        fontSize: compact ? 13 : 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.5,
-                color: Color(0xFFCBD5E1),
-              ),
-            ),
-            const SizedBox(height: 18),
-            FilledButton(
-              onPressed: onPressed,
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF14B8A6),
-                foregroundColor: const Color(0xFF042F2E),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: Text(
-                buttonLabel,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -601,6 +638,8 @@ class _ArenaPainter extends CustomPainter {
   _ArenaPainter({
     required this.paddleX,
     required this.paddleWidthNorm,
+    required this.paddleYNorm,
+    required this.sizeScale,
     required this.items,
     required this.particles,
     required this.elapsedSec,
@@ -610,6 +649,8 @@ class _ArenaPainter extends CustomPainter {
 
   final double paddleX;
   final double paddleWidthNorm;
+  final double paddleYNorm;
+  final double sizeScale;
   final List<FallingItem> items;
   final List<CatchParticle> particles;
   final double elapsedSec;
@@ -629,8 +670,8 @@ class _ArenaPainter extends CustomPainter {
       ).createShader(rect);
     canvas.drawRect(rect, bgPaint);
 
-    // Horizon deck line
-    final deckY = size.height * 0.90;
+    // Horizon deck line positioned relative to dynamic paddle height
+    final deckY = min(size.height - 10.0, size.height * paddleYNorm + 14.0 * sizeScale);
     final deckPaint = Paint()
       ..color = const Color(0x2294A3B8)
       ..strokeWidth = 1;
@@ -639,27 +680,28 @@ class _ArenaPainter extends CustomPainter {
     // Draw falling items
     for (final item in items) {
       final center = Offset(item.x * size.width, item.y * size.height);
+      final r = item.radius * sizeScale;
       if (item.kind == ItemKind.orb) {
         final glow = Paint()..color = const Color(0x3814B8A6);
-        canvas.drawCircle(center, item.radius + 5, glow);
+        canvas.drawCircle(center, r + 5 * sizeScale, glow);
 
         final fill = Paint()..color = const Color(0xFF14B8A6);
-        canvas.drawCircle(center, item.radius, fill);
+        canvas.drawCircle(center, r, fill);
 
         final shine = Paint()..color = const Color(0xAA99F6E4);
         canvas.drawCircle(
-          center + Offset(-item.radius * 0.3, -item.radius * 0.3),
-          item.radius * 0.28,
+          center + Offset(-r * 0.3, -r * 0.3),
+          r * 0.28,
           shine,
         );
       } else if (item.kind == ItemKind.star) {
         final glow = Paint()..color = const Color(0x3DF59E0B);
-        canvas.drawCircle(center, item.radius + 6, glow);
+        canvas.drawCircle(center, r + 6 * sizeScale, glow);
 
         final path = _starPath(
           center,
-          item.radius * 1.15,
-          item.radius * 0.52,
+          r * 1.15,
+          r * 0.52,
           5,
           elapsedSec * 1.8 + item.phase,
         );
@@ -667,14 +709,14 @@ class _ArenaPainter extends CustomPainter {
       } else {
         // Heavy JS blob (danger triangle/hazard)
         final glow = Paint()..color = const Color(0x38EF4444);
-        canvas.drawCircle(center, item.radius + 5, glow);
+        canvas.drawCircle(center, r + 5 * sizeScale, glow);
 
         final path = Path();
         for (int i = 0; i < 3; i++) {
           final angle = -pi / 2 + i * (2 * pi / 3) + sin(elapsedSec * 3 + item.phase) * 0.14;
           final pt = Offset(
-            center.dx + cos(angle) * item.radius * 1.15,
-            center.dy + sin(angle) * item.radius * 1.15,
+            center.dx + cos(angle) * r * 1.15,
+            center.dy + sin(angle) * r * 1.15,
           );
           if (i == 0) {
             path.moveTo(pt.dx, pt.dy);
@@ -693,23 +735,23 @@ class _ArenaPainter extends CustomPainter {
       final paint = Paint()..color = p.color.withValues(alpha: alpha);
       canvas.drawCircle(
         Offset(p.x * size.width, p.y * size.height),
-        2.5 + alpha * 3.0,
+        (2.5 + alpha * 3.0) * sizeScale,
         paint,
       );
     }
 
     // Draw catcher paddle
     final pw = paddleWidthNorm * size.width;
-    const ph = 14.0;
+    final ph = 13.0 * sizeScale;
     final px = paddleX * size.width - pw / 2;
-    final py = size.height * 0.88 - ph / 2;
+    final py = size.height * paddleYNorm - ph / 2;
     final paddleRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(px, py, pw, ph),
       const Radius.circular(8),
     );
 
     canvas.drawRRect(
-      paddleRect.inflate(3),
+      paddleRect.inflate(3 * sizeScale),
       Paint()..color = const Color(0x3314B8A6),
     );
     canvas.drawRRect(
@@ -718,7 +760,7 @@ class _ArenaPainter extends CustomPainter {
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(px + 10, py + 3, max(8.0, pw - 20), 4),
+        Rect.fromLTWH(px + 10 * sizeScale, py + 3 * sizeScale, max(8.0, pw - 20 * sizeScale), 4 * sizeScale),
         const Radius.circular(3),
       ),
       Paint()..color = const Color(0x99CCFBF1),
